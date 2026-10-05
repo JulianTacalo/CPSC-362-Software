@@ -1,0 +1,29 @@
+/* Container to keep elements aligned */
+.camera-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Places video block and canvas block side by side */
+.media-wrapper {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  width: 100%;
+}
+
+/* Aligns each header vertically over its video/canvas */
+.media-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Centers the action buttons underneath both media elements */
+.button-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}

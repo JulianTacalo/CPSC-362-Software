@@ -6,13 +6,75 @@
       <title>🐘 Tuffy-Trash</title>
       <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
       <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
-  </head>
-  <body>
-    <h1>Tuffy-Trash 🐘 </h1>
-    <p>Take a photo of trash and a trash can and earn points! </p>
-    <input type="text" id="english" placeholder="Take a photo" />
-    <button id="photo-button">Take Photo</button>
-    <div id="output"></div>
-    <script type="py" src="./main.py" config="./pyscript.json"></script>
-  </body>
+  
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* Main layout container */
+    .camera-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    /* Places the video block and canvas block side-by-side */
+    .media-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 30px;
+      width: 100%;
+    }
+
+    /* Centers each header above its respective video/canvas element */
+    .media-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Keeps buttons lined up centered beneath the media streams */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tuffy-Trash 🐘</h1>
+
+  <div class="camera-container">
+    <!-- Media wrapper holding both streams side-by-side -->
+    <div class="media-wrapper">
+      <div class="media-block">
+        <h2>Live View</h2>
+        <video id="my-video" autoplay playsinline></video>
+      </div>
+
+      <div class="media-block">
+        <h2>Captured Photo</h2>
+        <canvas id="photo" width="400" height="300"></canvas>
+      </div>
+    </div>
+
+    <!-- Status message positioned between the media and control buttons -->
+    <div id="status">Click "Start Camera" to begin.</div>
+
+    <!-- Centered control buttons -->
+    <div class="controls">
+      <button id="start-btn">Start Camera</button>
+      <button id="capture-btn" class="capture" disabled>Capture Photo</button>
+      <button id="stop-btn">Stop Camera</button>
+    </div>
+
+    <script type="py" src="./image_capture.py"></script>
+  </div>
+</body>
 </html>
