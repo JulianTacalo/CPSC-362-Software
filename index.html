@@ -1,80 +1,359 @@
+
 <!DOCTYPE html>
-<html>
-  <head>
-      <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width,initial-scale=1" />
-      <title>🐘 Tuffy-Trash</title>
-      <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css">
-      <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
-  
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 20px;
-    }
+<html lang="en">
 
-    /* Main layout container */
-    .camera-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 15px;
-    }
+<head>
 
-    /* Places the video block and canvas block side-by-side */
-    .media-wrapper {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      gap: 30px;
-      width: 100%;
-    }
+    <meta charset="UTF-8">
 
-    /* Centers each header above its respective video/canvas element */
-    .media-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    /* Keeps buttons lined up centered beneath the media streams */
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 10px;
-    }
-  </style>
+    <title>Tuffy-Trash</title>
+
+    <!-- PyScript -->
+    <link rel="stylesheet"
+          href="https://pyscript.net/releases/2026.7.3/core.css">
+
+    <script type="module"
+            src="https://pyscript.net/releases/2026.7.3/core.js">
+    </script>
+
+    <!-- TensorFlow.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js">
+    </script>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f5f5f5;
+            margin: 20px;
+        }
+
+        h1 {
+            color: #00274C;
+            font-size: 36px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .camera-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 400px;
+            max-width: 90vw;
+        }
+
+        video, #snapshot {
+            width: 400px;
+            max-width: 90vw;
+            aspect-ratio: 4 / 3;
+            height: auto;
+            object-fit: contain;
+            background-color: black;
+            border-radius: 8px;
+        }
+
+        .controls {
+            margin-top: 25px;
+        }
+
+        button {
+            background-color: #00274C;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            margin: 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #F58220;
+        }
+
+        button:disabled {
+            background-color: #aaaaaa;
+            cursor: not-allowed;
+        }
+
+        #submit-photo {
+            background-color: #27864a;
+        }
+
+        #submit-photo:disabled {
+            background-color: #aaaaaa;
+        }
+
+        #leaderboard-button {
+            background-color: #F58220;
+        }
+
+        #logout-button {
+            background-color: #b83232;
+        }
+
+        dialog {
+            border: none;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 20px #00000040;
+            max-width: 85vw;
+        }
+
+        dialog::backdrop {
+            background-color: #00000080;
+        }
+
+        input {
+            padding: 12px;
+            margin: 10px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 20px auto;
+            width: 100%;
+        }
+
+        th {
+            background-color: #00274C;
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #dddddd;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        #current-user {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        #submission-status {
+            color: #27864a;
+            font-weight: bold;
+        }
+
+        #detection-result {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        #potential-points {
+            color: #27864a;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #login-status {
+            color: red;
+        }
+
+        #camera-status {
+            color: #555555;
+        }
+
+    </style>
+
 </head>
+
 <body>
-  <h1>Tuffy-Trash 🐘</h1>
 
-  <div class="camera-container">
-    <!-- Media wrapper holding both streams side-by-side -->
-    <div class="media-wrapper">
-      <div class="media-block">
-        <h2>Live View</h2>
-        <video id="my-video" autoplay playsinline></video>
-      </div>
+    <h1>Tuffy-Trash 🐘</h1>
 
-      <div class="media-block">
-        <h2>Captured Photo</h2>
-        <canvas id="photo" width="400" height="300"></canvas>
-      </div>
+    <!-- Navigation -->
+
+    <div class="navigation">
+
+        <button id="login-button" disabled>
+            Login
+        </button>
+
+        <button id="logout-button" hidden>
+            Logout
+        </button>
+
+        <button id="leaderboard-button" disabled>
+            Leaderboard
+        </button>
+
     </div>
 
-    <!-- Status message positioned between the media and control buttons -->
-    <div id="status">Click "Start Camera" to begin.</div>
+    <p id="current-user">Not logged in</p>
 
-    <!-- Centered control buttons -->
+    <p id="camera-status">Starting camera...</p>
+
+
+    <!-- Camera and captured photo -->
+
+    <div class="camera-container">
+
+        <div>
+
+            <h2>Live View</h2>
+
+            <div class="video-wrapper">
+
+                <video id="my-video"
+                       autoplay
+                       muted
+                       playsinline>
+                </video>
+
+            </div>
+
+        </div>
+
+        <div>
+
+            <h2>Captured Photo</h2>
+
+            <canvas id="snapshot"
+                    width="400"
+                    height="300">
+            </canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- Detection controls -->
+
     <div class="controls">
-      <button id="start-btn">Start Camera</button>
-      <button id="capture-btn" class="capture" disabled>Capture Photo</button>
-      <button id="stop-btn">Stop Camera</button>
+
+        <button id="start-detection">
+            Start Live Detection
+        </button>
+
+        <button id="stop-detection">
+            Stop Detection
+        </button>
+
+        <button id="capture-button">
+            Take Photo & Detect
+        </button>
+
+        <button id="submit-photo" disabled>
+            Submit Photo
+        </button>
+
     </div>
 
-    <script type="py" src="./image_capture.py"></script>
-  </div>
+
+    <!-- Detection results -->
+
+    <h2>Detection Results</h2>
+
+    <p id="detection-result">
+        Loading trash detection model...
+    </p>
+
+    <p id="potential-points"></p>
+
+    <p id="submission-status"></p>
+
+
+    <!-- Login screen -->
+
+    <dialog id="login-screen">
+
+        <h2>Tuffy-Trash Login</h2>
+
+        <p>Enter your username to continue.</p>
+
+        <input type="text"
+               id="username"
+               placeholder="Username"
+               maxlength="30">
+
+        <div>
+
+            <button id="confirm-login">
+                Login
+            </button>
+
+            <button id="close-login">
+                Cancel
+            </button>
+
+        </div>
+
+        <p id="login-status"></p>
+
+    </dialog>
+
+
+    <!-- Leaderboard screen -->
+
+    <dialog id="leaderboard-screen">
+
+        <h2>🏆 Tuffy-Trash Leaderboard</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Rank</th>
+                    <th>Username</th>
+                    <th>Submissions</th>
+                    <th>Points</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="leaderboard-body">
+            </tbody>
+
+        </table>
+
+        <p id="leaderboard-status"></p>
+
+        <button id="close-leaderboard">
+            Close
+        </button>
+
+    </dialog>
+
+
+    <!-- Scripts -->
+
+    <script src="./trash_detection.js"></script>
+
+    <script type="py"
+            src="./image_capture.py">
+    </script>
+
+    <script type="py"
+            src="./user_system.py">
+    </script>
+
 </body>
+
 </html>
